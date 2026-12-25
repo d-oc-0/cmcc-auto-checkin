@@ -14,6 +14,17 @@ jobs:
           python-version: '3.12'
       - name: Install deps
         run: pip install -r requirements.txt
+      - name: Generate config.json
+        env:
+          CMCC_APP_TOKEN: ${{ secrets.CMCC_APP_TOKEN }}
+          CMCC_PHONE: ${{ secrets.CMCC_PHONE }}
+          CMCC_PROVINCE_CODE: ${{ secrets.CMCC_PROVINCE_CODE }}
+          CMCC_CITY_CODE: ${{ secrets.CMCC_CITY_CODE }}
+        run: |
+          python3 - <<'PY'
+          import json,os
+          json.dump({"app_token":os.environ["CMCC_APP_TOKEN"],"phone":os.environ["CMCC_PHONE"],"province_code":os.environ["CMCC_PROVINCE_CODE"],"city_code":os.environ["CMCC_CITY_CODE"]},open("config.json","w"))
+          PY
       - name: Run CMCC checkin
         env:
           CMCC_APP_TOKEN: ${{ secrets.CMCC_APP_TOKEN }}
